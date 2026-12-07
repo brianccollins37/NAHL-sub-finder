@@ -325,4 +325,55 @@ current_team_keys = set(roster_df.loc[roster_df["Team"] == selected_team, "JoinK
 eligible = eligible[~eligible["JoinKey"].isin(current_team_keys)]
 
 display_cols = ["Name", "Rating", "Position"]
-player
+player_to_team = dict(zip(roster_df["JoinKey"], roster_df["Team"]))
+
+
+def get_status(join_key):
+    if not check_schedule:
+        return ""
+    team = player_to_team.get(join_key)
+    if not team:
+        return "Free"
+
+    for sched_team, time_loc in schedule_map.items():
+        if fuzzy_match_team(sched_team, team):
+            return f"At Rink: {time_loc} ({team})"
+    return "Free"
+
+
+if check_schedule:
+    eligible["Schedule Status"] = eligible["JoinKey"].map(get_status)
+    display_cols.insert(1, "Schedule Status")
+
+st.caption(
+    f"Showing {len(eligible)} eligible sub(s) between {format_rating(min_rating)} and {format_rating(rating_cutoff)}."
+)
+
+column_config = {}
+if "NA" in eligible.columns:
+    display_cols.append("NA")
+
+if "Phone" in eligible.columns:
+    display_cols.append("Phone")
+    eligible["Send Text"] = eligible["Phone"].apply(
+        lambda x: f"sms:{re.sub(r'[^0-9]', '', str(x))}" if pd.notna(x) and str(x).strip() else None
+    )
+    display_cols.append("Send Text")
+    column_config["Send Text"] = st.column_config.LinkColumn("Text Link", display_text="Text")
+
+if "Email" in eligible.columns:
+    display_cols.append("Email")
+    eligible["Send Email"] = eligible["Email"].apply(
+        lambda x: f"mailto:{str(x).strip()}" if pd.notna(x) and str(x).strip() else None
+    )
+    display_cols.append("Send Email")
+    column_config["Send Email"] = st.column_config.LinkColumn("Email Link", display_text="Email")
+
+st.dataframe(eligible[display_cols], width="stretch", hide_index=True, column_config=column_config)
+
+sheet_view_link = config["Sub_Sheet"].replace("/export?format=csv&", "/edit?")
+st.markdown(
+    f"<div style='text-align: center;'><small><b>Need an exception?</b> <br> "
+    f"<a href='{sheet_view_link}' target='_blank'>View the full {league} Sub List source data</a></small></div>",
+    unsafe_allow_html=True,
+)
