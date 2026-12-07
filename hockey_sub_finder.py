@@ -83,19 +83,21 @@ def normalize_name(name):
 
 
 def fuzzy_match_team(team1, team2):
-    base1 = str(team1).split(" - ")[0]
-    base2 = str(team2).split(" - ")[0]
+    def clean(name):
+        return re.sub(r"[^a-z0-9]", "", str(name).lower())
 
-    t1 = re.sub(r"[^a-z0-9]", "", base1.lower())
-    t2 = re.sub(r"[^a-z0-9]", "", base2.lower())
+    candidates1 = {clean(team1), clean(str(team1).rsplit(" - ", 1)[0])}
+    candidates2 = {clean(team2), clean(str(team2).rsplit(" - ", 1)[0])}
 
-    if not t1 or not t2:
-        return False
-    if t1 in t2 or t2 in t1:
-        return True
-
-    similarity = difflib.SequenceMatcher(None, t1, t2).ratio()
-    return similarity > 0.85
+    for t1 in candidates1:
+        for t2 in candidates2:
+            if not t1 or not t2:
+                continue
+            if t1 in t2 or t2 in t1:
+                return True
+            if difflib.SequenceMatcher(None, t1, t2).ratio() > 0.85:
+                return True
+    return False
 
 
 @st.cache_data(ttl=300)
