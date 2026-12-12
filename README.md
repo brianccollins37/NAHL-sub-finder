@@ -15,9 +15,9 @@ The app lets you select a team, choose the missing player from that team's roste
 - **Dynamic Team and Player Selection:** Uses the roster sheets to dynamically show the configured teams and players for the selected league.
 - **Schedule Overlap Detection:** Cross-references the target game date against the Master Schedule. Subs are automatically flagged as "At Rink: [Time] (Rink)" or "Free" based on their own team's schedule.
 - **Captain's Game Context:** Automatically displays a banner showing the requesting captain's game time and rink location to make comparing adjacent game times easy.
-- **Resilient Data Parsing:** Automatically handles both `Last, First` and `First Last` roster name formats, and checks multiple date formats (`M/D`, `YYYY-MM-DD`) to prevent breaks if league export settings change.
-- **Fuzzy Team Matching:** Smoothly handles slight variations in team names between the Roster Sheet and the Master Schedule (e.g., matching `Disco Biscuits - Hilborn` to `Disco Biscuits`).
-- **Player Nickname Mapping:** Automatically reconciles common first name variations across different data sources (e.g., matching "Dan" to "Daniel" or "Jim" to "James") to guarantee players are recognized accurately.
+- **Resilient Data Parsing:** Automatically handles both `Last, First` and `First Last` roster name formats and parses any standard date format (`M/D`, `M/D/YYYY`, `YYYY-MM-DD`) so league export changes do not break schedule lookups.
+- **Fuzzy Team Matching:** Smoothly handles slight spelling variations and captain suffixes between the Roster Sheet and the Master Schedule (e.g., matching `Olde English - States` to `Old English` and `Disco Biscuits - Hilborn` to `Disco Biscuits`).
+- **Player Nickname Mapping:** Automatically reconciles common first name variations across different data sources (e.g., matching "Dan" to "Daniel", "Rob" to "Robert", or "Jim" to "James") to guarantee players are recognized accurately.
 - **Rating Filtering:** Shows subs whose rating is equal to or lower than the missing player's rating. Includes a customizable minimum rating filter to keep lists manageable.
 - **Position Filtering:** Goalie replacements only show goalies; skater replacements hide goalies. Supports the "E" (Either F/D) position for CVHL and OFHL.
 - **League-Specific Eligibility:** Automatically enforces NAHL-specific rules (requiring the `NA` column to be `Y`). CVHL and OFHL do not require this flag.
