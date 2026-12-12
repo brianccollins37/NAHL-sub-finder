@@ -190,17 +190,19 @@ def normalize_rosters(df):
 def get_daily_schedule(target_date):
     df = read_table_from_sheet(MASTER_SCHEDULE_URL, ["Date", "Time", "Home", "Away", "Rink"])
 
-    date_str_1 = f"{target_date.month}/{target_date.day}"
-    date_str_2 = f"{target_date.month:02d}/{target_date.day:02d}"
-    date_str_3 = f"{target_date.year}-{target_date.month:02d}-{target_date.day:02d}"
-    date_str_4 = f"{target_date.year}-{target_date.month}-{target_date.day}"
+    def date_matches(cell_val):
+        s = str(cell_val).strip()
+        if not s:
+            return False
+        parsed = pd.to_datetime(s, errors="coerce")
+        if pd.notna(parsed):
+            return parsed.date() == target_date
+        parsed_with_year = pd.to_datetime(f"{s}/{target_date.year}", errors="coerce")
+        if pd.notna(parsed_with_year):
+            return parsed_with_year.date() == target_date
+        return False
 
-    today_games = df[
-        (df["Date"] == date_str_1)
-        | (df["Date"] == date_str_2)
-        | (df["Date"] == date_str_3)
-        | (df["Date"] == date_str_4)
-    ]
+    today_games = df[df["Date"].apply(date_matches)]
 
     schedule_map = {}
     for _, row in today_games.iterrows():
